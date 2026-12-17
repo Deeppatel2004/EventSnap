@@ -3,6 +3,7 @@ import Event from "../models/Event.js";
 import EventMember from "../models/EventMember.js";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import Invitation from "../models/Invitation.js";
 
 // Load an event and make sure the logged-in user owns it
 const getOwnedEvent = async (eventId, userId) => {
@@ -44,6 +45,7 @@ export const updateEvent = asyncHandler(async (req, res) => {
 
 export const deleteEvent = asyncHandler(async (req, res) => {
   const event = await getOwnedEvent(req.params.eventId, req.user._id);
+  await Invitation.deleteMany({ event: event._id });
   await EventMember.deleteMany({ event: event._id });
   await event.deleteOne();
   res.json({ success: true, message: "Event deleted" });

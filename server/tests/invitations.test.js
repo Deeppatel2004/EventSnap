@@ -105,3 +105,15 @@ describe("DELETE /api/invitations/:invitationId", () => {
     expect(check.status).toBe(200);
   });
 });
+
+describe("deleting an event", () => {
+  it("also deletes its invitations", async () => {
+    await authed("post", `/api/events/${eventId}/invitations`, tokenA).send({});
+    await authed("post", `/api/events/${eventId}/invitations`, tokenA).send({});
+    expect(await Invitation.countDocuments({ event: eventId })).toBe(2);
+
+    const res = await authed("delete", `/api/events/${eventId}`, tokenA);
+    expect(res.status).toBe(200);
+    expect(await Invitation.countDocuments({ event: eventId })).toBe(0);
+  });
+});
