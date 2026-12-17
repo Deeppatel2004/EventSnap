@@ -23,3 +23,18 @@ export const updateEvent = async (eventId, changes) => {
 export const deleteEvent = async (eventId) => {
   await api.delete(`/events/${eventId}`);
 };
+
+export const createInvitation = async (eventId, options = {}) => {
+  const { data } = await api.post(`/events/${eventId}/invitations`, options);
+  return data; // { invitation, url, qrCode }
+};
+
+export const listInvitations = async (eventId) => {
+  const { data } = await api.get(`/events/${eventId}/invitations`);
+  return data.invitations;
+};
+
+export const revokeInvitation = async (invitationId) => {
+  const { data } = await api.delete(`/invitations/${invitationId}`);
+  return data.invitation;
+};

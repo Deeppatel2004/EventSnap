@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import InvitationPanel from "../components/events/InvitationPanel.jsx";
 import { deleteEvent, getEvent } from "../services/eventService.js";
 
 function EventDetailsPage() {
@@ -57,19 +58,21 @@ function EventDetailsPage() {
       {error && <p role="alert" className="mt-4 text-primary">{error}</p>}
 
       <div className="mt-8 flex gap-3">
-  <Link
-    to={`/events/${eventId}/edit`}
-    className="rounded-lg bg-primary px-5 py-2 text-white hover:bg-secondary"
-  >
-    Edit event
-  </Link>
-  <button
-    onClick={handleDelete}
-    className="rounded-lg border border-primary px-5 py-2 text-primary hover:bg-accent/40"
-  >
-    Delete event
-  </button>
-</div>
+        <Link
+          to={`/events/${eventId}/edit`}
+          className="rounded-lg bg-primary px-5 py-2 text-white hover:bg-secondary"
+        >
+          Edit event
+        </Link>
+        <button
+          onClick={handleDelete}
+          className="rounded-lg border border-primary px-5 py-2 text-primary hover:bg-accent/40"
+        >
+          Delete event
+        </button>
+      </div>
+
+      <InvitationPanel eventId={eventId} />
     </div>
   );
 }
