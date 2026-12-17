@@ -9,6 +9,8 @@ import {
 import validate from "../middleware/validateMiddleware.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { createEventSchema, updateEventSchema } from "../validators/eventValidators.js";
+import { createInvitationSchema } from "../validators/invitationValidators.js";
+import { createEventInvitation, listEventInvitations } from "../controllers/invitationController.js";
 
 const router = Router();
 
@@ -22,5 +24,10 @@ router
   .get(getEvent)
   .patch(validate(updateEventSchema), updateEvent)
   .delete(deleteEvent);
+  
+  router
+  .route("/:eventId/invitations")
+  .post(validate(createInvitationSchema), createEventInvitation)
+  .get(listEventInvitations);
 
 export default router;

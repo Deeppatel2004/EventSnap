@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import authRoutes from "./routes/authRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import eventRoutes from "./routes/eventRoutes.js";
+import invitationRoutes from "./routes/invitationRoutes.js";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/invitations", invitationRoutes);
 
 // Must stay LAST: unknown routes, then the error handler
 app.use(notFound);
