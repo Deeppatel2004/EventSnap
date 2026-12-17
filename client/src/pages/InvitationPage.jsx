@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchInvitation } from "../services/eventService.js";
+import { uploadPhotos } from "../services/eventService.js";
 
 function InvitationPage() {
   const { token } = useParams();
   const [invite, setInvite] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [files, setFiles] = useState([]);
+const [guestName, setGuestName] = useState("");
+const [uploading, setUploading] = useState(false);
+const [uploadMsg, setUploadMsg] = useState({ type: "", text: "" });
 
   useEffect(() => {
     fetchInvitation(token)
@@ -22,6 +27,22 @@ function InvitationPage() {
   }, [token]);
 
   if (loading) return <p className="p-8 text-primary">Checking invitation...</p>;
+
+  const handleUpload = async (e) => {
+  e.preventDefault();
+  if (files.length === 0) return;
+  setUploading(true);
+  setUploadMsg({ type: "", text: "" });
+  try {
+    const photos = await uploadPhotos(invite.event._id, files, { inviteToken: token, guestName });
+    setUploadMsg({ type: "ok", text: `Uploaded ${photos.length} photo(s). Thank you!` });
+    setFiles([]);
+  } catch (err) {
+    setUploadMsg({ type: "error", text: err.response?.data?.message || "Upload failed. Please try again." });
+  } finally {
+    setUploading(false);
+  }
+};
 
   if (error) {
     return (
@@ -48,9 +69,29 @@ function InvitationPage() {
         <span className="mt-4 inline-block rounded-full bg-accent px-3 py-1 text-xs font-medium text-primary">
           {role === "contributor" ? "You can upload and view photos" : "You can view photos"}
         </span>
-        <p className="mt-6 rounded-lg bg-cream p-3 text-sm text-gray-700">
-          Photo uploading is coming in the next update.
-        </p>
+       {role === "contributor" && (
+  <form onSubmit={handleUpload} className="mt-6 space-y-3">
+    <div>
+      <label htmlFor="guestName" className="block text-sm font-medium text-primary">Your name (optional)</label>
+      <input id="guestName" maxLength={50} value={guestName} onChange={(e) => setGuestName(e.target.value)}
+        className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+    </div>
+    <div>
+      <label htmlFor="photos" className="block text-sm font-medium text-primary">Photos (up to 10, 10 MB each)</label>
+      <input id="photos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic"
+        onChange={(e) => setFiles(Array.from(e.target.files))} className="mt-1 w-full text-sm" />
+    </div>
+    {uploadMsg.text && (
+      <p role="alert" className={`rounded-lg p-3 text-sm ${uploadMsg.type === "ok" ? "bg-cream text-primary" : "bg-accent/40 text-primary"}`}>
+        {uploadMsg.text}
+      </p>
+    )}
+    <button type="submit" disabled={uploading || files.length === 0}
+      className="w-full rounded-lg bg-primary py-2 text-white hover:bg-secondary disabled:opacity-60">
+      {uploading ? "Uploading..." : `Upload ${files.length || ""} photo(s)`}
+    </button>
+  </form>
+)}
       </div>
     </div>
   );

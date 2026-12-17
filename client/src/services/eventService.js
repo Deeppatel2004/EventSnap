@@ -43,3 +43,15 @@ export const fetchInvitation = async (token) => {
   const { data } = await api.get(`/invitations/${token}`);
   return data; // { role, event }
 };
+
+export const uploadPhotos = async (eventId, files, { inviteToken, guestName } = {}) => {
+  const form = new FormData();
+  files.forEach((f) => form.append("photos", f));
+  if (guestName) form.append("guestName", guestName);
+
+  const headers = {};
+  if (inviteToken) headers["x-invite-token"] = inviteToken;
+
+  const { data } = await api.post(`/events/${eventId}/photos`, form, { headers });
+  return data.photos;
+};
