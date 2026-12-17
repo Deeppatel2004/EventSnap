@@ -38,3 +38,8 @@ export const revokeInvitation = async (invitationId) => {
   const { data } = await api.delete(`/invitations/${invitationId}`);
   return data.invitation;
 };
+
+export const fetchInvitation = async (token) => {
+  const { data } = await api.get(`/invitations/${token}`);
+  return data; // { role, event }
+};
