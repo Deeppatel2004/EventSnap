@@ -1,24 +1,28 @@
 import express from "express";
 import cors from "cors";
+import mongoose from "mongoose";
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 const app = express();
 
-// Allow the React frontend to call this API
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
   })
 );
 
-// Let Express read JSON request bodies
-app.use(express.json());
-
-// Health check: confirms the server is running
 app.get("/api/health", (req, res) => {
-  res.json({
-    status: "ok",
+  const dbConnected = mongoose.connection.readyState === 1;
+
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? "ok" : "degraded",
     message: "EventSnap API is running",
+    database: dbConnected ? "connected" : "disconnected",
   });
 });
+
+// Must stay LAST: unknown routes, then the error handler
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
