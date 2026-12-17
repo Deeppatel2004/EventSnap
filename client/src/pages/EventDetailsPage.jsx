@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import InvitationPanel from "../components/events/InvitationPanel.jsx";
 import { deleteEvent, getEvent } from "../services/eventService.js";
+import PhotoGallery from "../components/gallery/PhotoGallery.jsx";
 
 function EventDetailsPage() {
   const { eventId } = useParams();
@@ -71,7 +72,7 @@ function EventDetailsPage() {
           Delete event
         </button>
       </div>
-
+        <PhotoGallery eventId={eventId} />
       <InvitationPanel eventId={eventId} />
     </div>
   );

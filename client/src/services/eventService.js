@@ -55,3 +55,12 @@ export const uploadPhotos = async (eventId, files, { inviteToken, guestName } = 
   const { data } = await api.post(`/events/${eventId}/photos`, form, { headers });
   return data.photos;
 };
+
+export const listPhotos = async (eventId, { page = 1, inviteToken } = {}) => {
+  const headers = inviteToken ? { "x-invite-token": inviteToken } : {};
+  const { data } = await api.get(`/events/${eventId}/photos`, {
+    params: { page, limit: 20 },
+    headers,
+  });
+  return data; // { photos, page, totalPages, total }
+};

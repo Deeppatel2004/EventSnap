@@ -99,3 +99,34 @@ export const uploadPhotos = asyncHandler(async (req, res) => {
 
   res.status(201).json({ success: true, photos: saved.map(publicPhoto) });
 });
+
+export const listPhotos = asyncHandler(async (req, res) => {
+  const { eventId } = req.params;
+  if (!mongoose.isValidObjectId(eventId)) throw new ApiError(404, "Event not found");
+
+  const event = await Event.findById(eventId);
+  if (!event) throw new ApiError(404, "Event not found");
+
+  // Owner (JWT) or guest with a valid invitation for THIS event
+  if (!(req.user && event.owner.equals(req.user._id))) {
+    const invitation = await findValidInvitation(req.headers["x-invite-token"]);
+    if (!invitation.event.equals(event._id)) throw new ApiError(404, "Event not found");
+  }
+
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
+  const filter = { event: event._id, moderationStatus: "approved" };
+
+  const [photos, total] = await Promise.all([
+    Photo.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+    Photo.countDocuments(filter),
+  ]);
+
+  res.json({
+    success: true,
+    photos: photos.map(publicPhoto),
+    page,
+    totalPages: Math.ceil(total / limit),
+    total,
+  });
+});

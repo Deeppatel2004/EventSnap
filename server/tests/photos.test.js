@@ -157,3 +157,42 @@ describe("POST /api/events/:eventId/photos", () => {
     expect(res.body.photos[0].publicId).toBeUndefined();
   });
 });
+
+describe("GET /api/events/:eventId/photos", () => {
+  it("lists photos for a guest with a valid invitation", async () => {
+    await guestUpload();
+    const res = await request(app)
+      .get(`/api/events/${eventId}/photos`)
+      .set("x-invite-token", inviteToken);
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+    expect(res.body.photos[0].publicId).toBeUndefined();
+  });
+
+  it("lists photos for the owner", async () => {
+    await guestUpload();
+    const res = await authed("get", `/api/events/${eventId}/photos`, tokenA);
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+  });
+
+  it("rejects a request with no token (404)", async () => {
+    const res = await request(app).get(`/api/events/${eventId}/photos`);
+    expect(res.status).toBe(404);
+  });
+
+  it("hides rejected photos", async () => {
+    await guestUpload();
+    await Photo.updateMany({}, { moderationStatus: "rejected" });
+    const res = await authed("get", `/api/events/${eventId}/photos`, tokenA);
+    expect(res.body.total).toBe(0);
+  });
+
+  it("paginates", async () => {
+    await guestUpload();
+    await guestUpload();
+    const res = await authed("get", `/api/events/${eventId}/photos?limit=1&page=2`, tokenA);
+    expect(res.body.photos).toHaveLength(1);
+    expect(res.body.totalPages).toBe(2);
+  });
+});
