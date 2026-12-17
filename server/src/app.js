@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
+import authRoutes from "./routes/authRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
 const app = express();
@@ -11,6 +12,9 @@ app.use(
   })
 );
 
+// Let Express read JSON request bodies (must come before the routes)
+app.use(express.json());
+
 app.get("/api/health", (req, res) => {
   const dbConnected = mongoose.connection.readyState === 1;
 
@@ -20,6 +24,8 @@ app.get("/api/health", (req, res) => {
     database: dbConnected ? "connected" : "disconnected",
   });
 });
+
+app.use("/api/auth", authRoutes);
 
 // Must stay LAST: unknown routes, then the error handler
 app.use(notFound);
