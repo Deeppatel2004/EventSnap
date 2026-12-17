@@ -5,6 +5,9 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
+import CreateEventPage from "./pages/CreateEventPage.jsx";
+import EventDetailsPage from "./pages/EventDetailsPage.jsx";
+import EditEventPage from "./pages/EditEventPage.jsx";
 
 function App() {
   return (
@@ -13,9 +16,12 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-      </Route>
+<Route element={<ProtectedRoute />}>
+  <Route path="/dashboard" element={<DashboardPage />} />
+  <Route path="/events/new" element={<CreateEventPage />} />
+  <Route path="/events/:eventId" element={<EventDetailsPage />} />
+  <Route path="/events/:eventId/edit" element={<EditEventPage />} />
+</Route>
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
