@@ -44,14 +44,6 @@ function DashboardPage() {
           <h1 className="text-3xl font-bold text-primary">Dashboard</h1>
           <p className="mt-1 text-secondary">Welcome, {user?.name}</p>
         </div>
-        <div className="flex gap-3">
-          <Link to="/events/new" className="rounded-lg bg-primary px-5 py-2 text-white hover:bg-secondary">
-            Create event
-          </Link>
-          <button onClick={handleLogout} className="rounded-lg border border-primary px-5 py-2 text-primary hover:bg-accent/40">
-            Log out
-          </button>
-        </div>
       </div>
 
       {loading && <p className="mt-6 text-primary">Loading...</p>}
