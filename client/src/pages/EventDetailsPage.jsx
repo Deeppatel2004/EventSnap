@@ -72,8 +72,7 @@ function EventDetailsPage() {
           Delete event
         </button>
       </div>
-        <PhotoGallery eventId={eventId} />
-      <InvitationPanel eventId={eventId} />
+<PhotoGallery eventId={eventId} canDelete />      <InvitationPanel eventId={eventId} />
     </div>
   );
 }

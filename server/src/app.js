@@ -6,7 +6,7 @@ import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import eventRoutes from "./routes/eventRoutes.js";
 import invitationRoutes from "./routes/invitationRoutes.js";
 import photoRoutes from "./routes/photoRoutes.js";
-
+import photoManageRoutes from "./routes/photoManageRoutes.js";
 const app = express();
 
 app.use(
@@ -17,7 +17,7 @@ app.use(
 
 // Let Express read JSON request bodies (must come before the routes)
 app.use(express.json());
-
+app.use("/api/photos", photoManageRoutes);
 app.get("/api/health", (req, res) => {
   const dbConnected = mongoose.connection.readyState === 1;
 

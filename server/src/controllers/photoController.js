@@ -130,3 +130,23 @@ export const listPhotos = asyncHandler(async (req, res) => {
     total,
   });
 });
+
+export const deletePhoto = asyncHandler(async (req, res) => {
+  const { photoId } = req.params;
+  if (!mongoose.isValidObjectId(photoId)) throw new ApiError(404, "Photo not found");
+
+  const photo = await Photo.findById(photoId);
+  const event = photo && (await Event.findById(photo.event));
+  // Same 404 whether it doesn't exist or belongs to someone else's event
+  if (!photo || !event || !event.owner.equals(req.user._id)) {
+    throw new ApiError(404, "Photo not found");
+  }
+
+  try {
+    await deleteImage(photo.publicId);
+  } catch {
+    throw new ApiError(502, "Could not remove the photo from storage. Please try again.");
+  }
+  await photo.deleteOne();
+  res.json({ success: true, message: "Photo deleted" });
+});

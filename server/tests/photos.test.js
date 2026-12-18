@@ -22,7 +22,7 @@ import Event from "../src/models/Event.js";
 import Invitation from "../src/models/Invitation.js";
 import EventMember from "../src/models/EventMember.js";
 import Photo from "../src/models/Photo.js";
-import { uploadImageBuffer } from "../src/services/cloudinaryService.js";
+import { uploadImageBuffer, deleteImage } from "../src/services/cloudinaryService.js";
 
 const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)]);
 const fakeExe = Buffer.concat([Buffer.from([0x4d, 0x5a, 0x90, 0x00]), Buffer.alloc(64)]);
@@ -194,5 +194,46 @@ describe("GET /api/events/:eventId/photos", () => {
     const res = await authed("get", `/api/events/${eventId}/photos?limit=1&page=2`, tokenA);
     expect(res.body.photos).toHaveLength(1);
     expect(res.body.totalPages).toBe(2);
+  });
+});
+
+describe("DELETE /api/photos/:photoId", () => {
+  it("lets the owner delete a photo", async () => {
+    const up = await guestUpload();
+    const id = up.body.photos[0]._id;
+    const res = await authed("delete", `/api/photos/${id}`, tokenA);
+    expect(res.status).toBe(200);
+    expect(await Photo.countDocuments({ event: eventId })).toBe(0);
+    expect(deleteImage).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not let a guest delete a photo (401)", async () => {
+    const up = await guestUpload();
+    const res = await request(app)
+      .delete(`/api/photos/${up.body.photos[0]._id}`)
+      .set("x-invite-token", inviteToken);
+    expect(res.status).toBe(401);
+    expect(await Photo.countDocuments({ event: eventId })).toBe(1);
+  });
+
+  it("does not let another user delete it (404)", async () => {
+    const up = await guestUpload();
+    const other = (
+      await request(app)
+        .post("/api/auth/register")
+        .send({ name: "B", email: "b@example.com", password: "Password123" })
+    ).body.token;
+    const res = await authed("delete", `/api/photos/${up.body.photos[0]._id}`, other);
+    expect(res.status).toBe(404);
+    expect(await Photo.countDocuments({ event: eventId })).toBe(1);
+  });
+
+  it("deletes an event's photos when the event is deleted", async () => {
+    await guestUpload();
+    await guestUpload();
+    const res = await authed("delete", `/api/events/${eventId}`, tokenA);
+    expect(res.status).toBe(200);
+    expect(await Photo.countDocuments({ event: eventId })).toBe(0);
+    expect(deleteImage).toHaveBeenCalledTimes(2);
   });
 });

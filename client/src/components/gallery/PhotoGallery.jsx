@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { listPhotos } from "../../services/eventService.js";
+import { listPhotos, deletePhoto } from "../../services/eventService.js";
 
 // Cloudinary lets us ask for a smaller, optimized copy through the URL
 const thumb = (url) =>
@@ -8,7 +8,8 @@ const large = (url) => url.replace("/upload/", "/upload/q_auto,f_auto/");
 // f_jpg forces a JPEG that every device can open; q_auto:best keeps quality high
 const download = (url) =>
   url.replace("/upload/", "/upload/fl_attachment,f_jpg,q_auto:best/");
-function PhotoGallery({ eventId, inviteToken, refreshKey = 0 }) {
+
+function PhotoGallery({ eventId, inviteToken, refreshKey = 0, canDelete = false }) {
   const [photos, setPhotos] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -45,6 +46,18 @@ function PhotoGallery({ eventId, inviteToken, refreshKey = 0 }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selected]);
+
+  const handleDelete = async () => {
+    if (!window.confirm("Delete this photo for everyone? This cannot be undone.")) return;
+    try {
+      await deletePhoto(selected._id);
+      setPhotos((prev) => prev.filter((p) => p._id !== selected._id));
+      setSelected(null);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not delete the photo.");
+      setSelected(null);
+    }
+  };
 
   return (
     <section className="mt-8">
@@ -110,6 +123,14 @@ function PhotoGallery({ eventId, inviteToken, refreshKey = 0 }) {
             >
               Download
             </a>
+            {canDelete && (
+              <button
+                onClick={handleDelete}
+                className="rounded-lg bg-white px-4 py-2 text-sm text-primary"
+              >
+                Delete
+              </button>
+            )}
             <button
               onClick={() => setSelected(null)}
               className="rounded-lg bg-white px-4 py-2 text-sm text-primary"

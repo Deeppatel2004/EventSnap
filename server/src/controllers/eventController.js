@@ -4,6 +4,8 @@ import EventMember from "../models/EventMember.js";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import Invitation from "../models/Invitation.js";
+import Photo from "../models/Photo.js";
+import { deleteImage } from "../services/cloudinaryService.js";
 
 // Load an event and make sure the logged-in user owns it
 const getOwnedEvent = async (eventId, userId) => {
@@ -45,6 +47,22 @@ export const updateEvent = asyncHandler(async (req, res) => {
 
 export const deleteEvent = asyncHandler(async (req, res) => {
   const event = await getOwnedEvent(req.params.eventId, req.user._id);
+
+  // Remove files from Cloudinary first; keep records for any that fail
+  const photos = await Photo.find({ event: event._id });
+  const failed = [];
+  for (const photo of photos) {
+    try {
+      await deleteImage(photo.publicId);
+      await photo.deleteOne();
+    } catch {
+      failed.push(photo._id);
+    }
+  }
+  if (failed.length > 0) {
+    throw new ApiError(502, "Some photos could not be removed from storage. Please try again.");
+  }
+
   await Invitation.deleteMany({ event: event._id });
   await EventMember.deleteMany({ event: event._id });
   await event.deleteOne();
