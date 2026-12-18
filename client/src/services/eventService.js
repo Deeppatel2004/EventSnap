@@ -68,3 +68,8 @@ export const listPhotos = async (eventId, { page = 1, inviteToken } = {}) => {
 export const deletePhoto = async (photoId) => {
   await api.delete(`/photos/${photoId}`);
 };
+
+export const fetchDashboardStats = async () => {
+  const { data } = await api.get("/dashboard/stats");
+  return data;
+};
