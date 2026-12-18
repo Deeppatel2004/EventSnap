@@ -56,13 +56,12 @@ export const uploadPhotos = async (eventId, files, { inviteToken, guestName } = 
   return data.photos;
 };
 
-export const listPhotos = async (eventId, { page = 1, inviteToken } = {}) => {
+export const listPhotos = async (eventId, { page = 1, inviteToken, status } = {}) => {
   const headers = inviteToken ? { "x-invite-token": inviteToken } : {};
-  const { data } = await api.get(`/events/${eventId}/photos`, {
-    params: { page, limit: 20 },
-    headers,
-  });
-  return data; // { photos, page, totalPages, total }
+  const params = { page, limit: 20 };
+  if (status) params.status = status;
+  const { data } = await api.get(`/events/${eventId}/photos`, { params, headers });
+  return data;
 };
 
 export const deletePhoto = async (photoId) => {
@@ -72,4 +71,9 @@ export const deletePhoto = async (photoId) => {
 export const fetchDashboardStats = async () => {
   const { data } = await api.get("/dashboard/stats");
   return data;
+};
+
+export const setPhotoModeration = async (photoId, moderationStatus) => {
+  const { data } = await api.patch(`/photos/${photoId}/moderation`, { moderationStatus });
+  return data.photo;
 };

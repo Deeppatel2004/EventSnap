@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { listPhotos, deletePhoto } from "../../services/eventService.js";
+import { listPhotos, deletePhoto, setPhotoModeration } from "../../services/eventService.js";
 
 // Cloudinary lets us ask for a smaller, optimized copy through the URL
 const thumb = (url) =>
@@ -16,13 +16,18 @@ function PhotoGallery({ eventId, inviteToken, refreshKey = 0, canDelete = false 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
+  const [view, setView] = useState("approved"); // "approved" or "rejected"
 
   const load = useCallback(
     async (pageToLoad, replace) => {
       setLoading(true);
       setError("");
       try {
-        const data = await listPhotos(eventId, { page: pageToLoad, inviteToken });
+        const data = await listPhotos(eventId, {
+          page: pageToLoad,
+          inviteToken,
+          status: view === "rejected" ? "rejected" : undefined,
+        });
         setPhotos((prev) => (replace ? data.photos : [...prev, ...data.photos]));
         setPage(data.page);
         setTotalPages(data.totalPages);
@@ -32,7 +37,7 @@ function PhotoGallery({ eventId, inviteToken, refreshKey = 0, canDelete = false 
         setLoading(false);
       }
     },
-    [eventId, inviteToken]
+    [eventId, inviteToken, view]
   );
 
   useEffect(() => {
@@ -59,9 +64,38 @@ function PhotoGallery({ eventId, inviteToken, refreshKey = 0, canDelete = false 
     }
   };
 
+  const handleModerate = async () => {
+    const next = view === "approved" ? "rejected" : "approved";
+    try {
+      await setPhotoModeration(selected._id, next);
+      setPhotos((prev) => prev.filter((p) => p._id !== selected._id));
+      setSelected(null);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not update the photo.");
+      setSelected(null);
+    }
+  };
+
   return (
     <section className="mt-8">
       <h2 className="text-xl font-semibold text-primary">Photos</h2>
+
+      {canDelete && (
+        <div className="mt-3 flex gap-2">
+          {["approved", "rejected"].map((v) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              aria-pressed={view === v}
+              className={`rounded-lg px-3 py-1 text-sm ${
+                view === v ? "bg-primary text-white" : "border border-primary text-primary"
+              }`}
+            >
+              {v === "approved" ? "Visible" : "Hidden"}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="mt-3 rounded-lg bg-accent/40 p-3 text-sm text-primary">
@@ -70,7 +104,9 @@ function PhotoGallery({ eventId, inviteToken, refreshKey = 0, canDelete = false 
       )}
 
       {!loading && !error && photos.length === 0 && (
-        <p className="mt-3 text-sm text-gray-700">No photos yet. Be the first to share one.</p>
+        <p className="mt-3 text-sm text-gray-700">
+          {view === "rejected" ? "No hidden photos." : "No photos yet. Be the first to share one."}
+        </p>
       )}
 
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -116,13 +152,21 @@ function PhotoGallery({ eventId, inviteToken, refreshKey = 0, canDelete = false 
             {selected.guestName ? `By ${selected.guestName} · ` : ""}
             {new Date(selected.createdAt).toLocaleString()}
           </p>
-          <div className="mt-3 flex gap-3" onClick={(e) => e.stopPropagation()}>
+          <div className="mt-3 flex flex-wrap justify-center gap-3" onClick={(e) => e.stopPropagation()}>
             <a
               href={download(selected.secureUrl)}
               className="rounded-lg bg-primary px-4 py-2 text-sm text-white hover:bg-secondary"
             >
               Download
             </a>
+            {canDelete && (
+              <button
+                onClick={handleModerate}
+                className="rounded-lg bg-white px-4 py-2 text-sm text-primary"
+              >
+                {view === "approved" ? "Hide" : "Restore"}
+              </button>
+            )}
             {canDelete && (
               <button
                 onClick={handleDelete}
