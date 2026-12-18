@@ -5,7 +5,7 @@ function HomePage() {
   const { user } = useAuth();
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-cream p-8 text-center">
+    <div className="flex flex-col items-center justify-center p-8 py-24 text-center">
       <h1 className="text-4xl font-bold text-primary">EventSnap</h1>
       <p className="mt-2 text-secondary">
         Every event. Every moment. One shared album.

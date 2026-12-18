@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { fetchDashboardStats, listEvents } from "../services/eventService.js";
 
@@ -15,8 +15,7 @@ function StatCard({ label, value }) {
 }
 
 function DashboardPage() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [stats, setStats] = useState(null);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,18 +31,11 @@ function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
-
   return (
-    <div className="min-h-screen bg-cream p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-primary">Dashboard</h1>
-          <p className="mt-1 text-secondary">Welcome, {user?.name}</p>
-        </div>
+    <div className="mx-auto max-w-5xl p-4 sm:p-8">
+      <div>
+        <h1 className="text-3xl font-bold text-primary">Dashboard</h1>
+        <p className="mt-1 text-secondary">Welcome, {user?.name}</p>
       </div>
 
       {loading && <p className="mt-6 text-primary">Loading...</p>}

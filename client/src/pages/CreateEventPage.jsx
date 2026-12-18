@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import FormField from "../components/common/FormField.jsx";
 import { createEvent } from "../services/eventService.js";
 
+const fieldClass =
+  "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-accent";
+
 function CreateEventPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
@@ -37,7 +40,7 @@ function CreateEventPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream p-4">
+    <div className="flex items-center justify-center p-4 py-10">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow"
@@ -63,7 +66,7 @@ function CreateEventPage() {
             maxLength={1000}
             value={form.description}
             onChange={handleChange}
-            className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-accent"
+            className={fieldClass}
           />
         </div>
 
@@ -79,7 +82,7 @@ function CreateEventPage() {
             name="visibility"
             value={form.visibility}
             onChange={handleChange}
-            className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-accent"
+            className={fieldClass}
           >
             <option value="private">Private (invited guests only)</option>
             <option value="public">Public</option>

@@ -55,11 +55,11 @@ function EditEventPage() {
     }
   };
 
-  if (!form && !error) return <p className="p-8 text-primary">Loading...</p>;
+  if (!form && !error) return <p className="mx-auto max-w-3xl p-4 text-primary sm:p-8">Loading...</p>;
 
   if (!form) {
     return (
-      <div className="min-h-screen bg-cream p-8">
+      <div className="mx-auto max-w-3xl p-4 sm:p-8">
         <p role="alert" className="text-primary">{error}</p>
         <Link to="/dashboard" className="mt-4 inline-block text-secondary underline">
           Back to dashboard
@@ -69,7 +69,7 @@ function EditEventPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream p-4">
+    <div className="flex items-center justify-center p-4 py-10">
       <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow">
         <h1 className="text-2xl font-bold text-primary">Edit event</h1>
 
