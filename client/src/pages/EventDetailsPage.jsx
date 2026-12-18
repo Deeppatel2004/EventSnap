@@ -34,7 +34,7 @@ function EventDetailsPage() {
     return (
       <div className="mx-auto max-w-3xl p-4 sm:p-8">
         <p role="alert" className="text-primary">{error}</p>
-        <Link to="/dashboard" className="mt-4 inline-block text-secondary underline">
+        <Link to="/dashboard" className="mt-4 inline-block text-secondary-text underline">
           Back to dashboard
         </Link>
       </div>
@@ -43,11 +43,11 @@ function EventDetailsPage() {
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">
-      <Link to="/dashboard" className="text-sm text-secondary underline">
+      <Link to="/dashboard" className="text-sm text-secondary-text underline">
         Back to dashboard
       </Link>
       <h1 className="mt-4 text-3xl font-bold text-primary">{event.title}</h1>
-      <p className="mt-2 text-secondary">
+      <p className="mt-2 text-secondary-text">
         {new Date(event.eventDate).toLocaleString()}
         {event.location && ` · ${event.location}`}
       </p>

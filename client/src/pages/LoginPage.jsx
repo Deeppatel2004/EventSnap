@@ -72,7 +72,7 @@ function LoginPage() {
 
         <p className="text-sm text-gray-600">
           No account?{" "}
-          <Link to="/register" className="text-secondary underline">
+          <Link to="/register" className="text-secondary-text underline">
             Register
           </Link>
         </p>

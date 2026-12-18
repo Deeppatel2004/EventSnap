@@ -8,7 +8,7 @@ const thumb = (url) => url.replace("/upload/", "/upload/w_200,h_200,c_fill,q_aut
 function StatCard({ label, value }) {
   return (
     <div className="rounded-xl bg-white p-4 shadow">
-      <p className="text-sm text-secondary">{label}</p>
+      <p className="text-sm text-secondary-text">{label}</p>
       <p className="mt-1 text-3xl font-bold text-primary">{value}</p>
     </div>
   );
@@ -35,7 +35,7 @@ function DashboardPage() {
     <div className="mx-auto max-w-5xl p-4 sm:p-8">
       <div>
         <h1 className="text-3xl font-bold text-primary">Dashboard</h1>
-        <p className="mt-1 text-secondary">Welcome, {user?.name}</p>
+        <p className="mt-1 text-secondary-text">Welcome, {user?.name}</p>
       </div>
 
       {loading && <p className="mt-6 text-primary">Loading...</p>}
@@ -75,7 +75,7 @@ function DashboardPage() {
           <li key={event._id}>
             <Link to={`/events/${event._id}`} className="block rounded-xl bg-white p-4 shadow hover:ring-2 hover:ring-accent">
               <h3 className="font-semibold text-primary">{event.title}</h3>
-              <p className="mt-1 text-sm text-secondary">{new Date(event.eventDate).toLocaleDateString()}</p>
+              <p className="mt-1 text-sm text-secondary-text">{new Date(event.eventDate).toLocaleDateString()}</p>
               {event.location && <p className="text-sm text-gray-600">{event.location}</p>}
               <span className="mt-2 inline-block rounded-full bg-accent px-2 py-0.5 text-xs text-primary">{event.status}</span>
             </Link>

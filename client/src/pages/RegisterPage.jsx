@@ -82,7 +82,7 @@ function RegisterPage() {
 
         <p className="text-sm text-gray-600">
           Already have an account?{" "}
-          <Link to="/login" className="text-secondary underline">
+          <Link to="/login" className="text-secondary-text underline">
             Log in
           </Link>
         </p>

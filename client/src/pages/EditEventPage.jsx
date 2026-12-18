@@ -61,7 +61,7 @@ function EditEventPage() {
     return (
       <div className="mx-auto max-w-3xl p-4 sm:p-8">
         <p role="alert" className="text-primary">{error}</p>
-        <Link to="/dashboard" className="mt-4 inline-block text-secondary underline">
+        <Link to="/dashboard" className="mt-4 inline-block text-secondary-text underline">
           Back to dashboard
         </Link>
       </div>
@@ -110,7 +110,7 @@ function EditEventPage() {
           {submitting ? "Saving..." : "Save changes"}
         </button>
 
-        <Link to={`/events/${eventId}`} className="block text-center text-sm text-secondary underline">
+        <Link to={`/events/${eventId}`} className="block text-center text-sm text-secondary-text underline">
           Cancel
         </Link>
       </form>

@@ -57,8 +57,8 @@ function InvitationPage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-cream p-8 text-center">
         <h1 className="text-2xl font-bold text-primary">Invitation unavailable</h1>
-        <p role="alert" className="mt-2 text-secondary">{error}</p>
-        <Link to="/" className="mt-6 text-secondary underline">Go to EventSnap</Link>
+        <p role="alert" className="mt-2 text-secondary-text">{error}</p>
+        <Link to="/" className="mt-6 text-secondary-text underline">Go to EventSnap</Link>
       </div>
     );
   }
@@ -68,9 +68,9 @@ function InvitationPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream p-4">
       <div className="w-full max-w-md rounded-xl bg-white p-6 shadow">
-        <p className="text-sm text-secondary">You are invited to</p>
+        <p className="text-sm text-secondary-text">You are invited to</p>
         <h1 className="mt-1 text-3xl font-bold text-primary">{event.title}</h1>
-        <p className="mt-2 text-secondary">
+        <p className="mt-2 text-secondary-text">
           {new Date(event.eventDate).toLocaleString()}
           {event.location && ` · ${event.location}`}
         </p>

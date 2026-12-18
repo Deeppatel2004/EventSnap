@@ -97,7 +97,7 @@ function CreateEventPage() {
           {submitting ? "Creating..." : "Create event"}
         </button>
 
-        <Link to="/dashboard" className="block text-center text-sm text-secondary underline">
+        <Link to="/dashboard" className="block text-center text-sm text-secondary-text underline">
           Cancel
         </Link>
       </form>

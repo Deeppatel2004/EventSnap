@@ -7,7 +7,7 @@ function HomePage() {
   return (
     <div className="flex flex-col items-center justify-center p-8 py-24 text-center">
       <h1 className="text-4xl font-bold text-primary">EventSnap</h1>
-      <p className="mt-2 text-secondary">
+      <p className="mt-2 text-secondary-text">
         Every event. Every moment. One shared album.
       </p>
 
