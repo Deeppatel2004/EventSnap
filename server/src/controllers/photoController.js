@@ -107,15 +107,23 @@ export const listPhotos = asyncHandler(async (req, res) => {
   const event = await Event.findById(eventId);
   if (!event) throw new ApiError(404, "Event not found");
 
+  const isOwner = Boolean(req.user && event.owner.equals(req.user._id));
+
   // Owner (JWT) or guest with a valid invitation for THIS event
-  if (!(req.user && event.owner.equals(req.user._id))) {
+  if (!isOwner) {
     const invitation = await findValidInvitation(req.headers["x-invite-token"]);
     if (!invitation.event.equals(event._id)) throw new ApiError(404, "Event not found");
   }
 
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
-  const filter = { event: event._id, moderationStatus: "approved" };
+
+  // Only the owner may ask for hidden photos; for guests the parameter is ignored
+  const wantsHidden = isOwner && req.query.status === "rejected";
+  const filter = {
+    event: event._id,
+    moderationStatus: wantsHidden ? "rejected" : "approved",
+  };
 
   const [photos, total] = await Promise.all([
     Photo.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
@@ -149,4 +157,24 @@ export const deletePhoto = asyncHandler(async (req, res) => {
   }
   await photo.deleteOne();
   res.json({ success: true, message: "Photo deleted" });
+});
+
+export const setPhotoModeration = asyncHandler(async (req, res) => {
+  const { photoId } = req.params;
+  const { moderationStatus } = req.body;
+
+  if (!["approved", "rejected"].includes(moderationStatus)) {
+    throw new ApiError(400, "moderationStatus must be approved or rejected");
+  }
+  if (!mongoose.isValidObjectId(photoId)) throw new ApiError(404, "Photo not found");
+
+  const photo = await Photo.findById(photoId);
+  const event = photo && (await Event.findById(photo.event));
+  if (!photo || !event || !event.owner.equals(req.user._id)) {
+    throw new ApiError(404, "Photo not found");
+  }
+
+  photo.moderationStatus = moderationStatus;
+  await photo.save();
+  res.json({ success: true, photo: publicPhoto(photo) });
 });

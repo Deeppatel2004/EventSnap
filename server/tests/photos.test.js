@@ -237,3 +237,46 @@ describe("DELETE /api/photos/:photoId", () => {
     expect(deleteImage).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("PATCH /api/photos/:photoId/moderation", () => {
+  it("lets the owner hide and restore a photo", async () => {
+    const up = await guestUpload();
+    const id = up.body.photos[0]._id;
+
+    const hide = await authed("patch", `/api/photos/${id}/moderation`, tokenA).send({ moderationStatus: "rejected" });
+    expect(hide.status).toBe(200);
+    const guestView = await request(app).get(`/api/events/${eventId}/photos`).set("x-invite-token", inviteToken);
+    expect(guestView.body.total).toBe(0);
+
+    await authed("patch", `/api/photos/${id}/moderation`, tokenA).send({ moderationStatus: "approved" });
+    const again = await request(app).get(`/api/events/${eventId}/photos`).set("x-invite-token", inviteToken);
+    expect(again.body.total).toBe(1);
+  });
+
+  it("lets the owner list hidden photos", async () => {
+    const up = await guestUpload();
+    await authed("patch", `/api/photos/${up.body.photos[0]._id}/moderation`, tokenA).send({ moderationStatus: "rejected" });
+    const res = await authed("get", `/api/events/${eventId}/photos?status=rejected`, tokenA);
+    expect(res.body.total).toBe(1);
+  });
+
+  it("does not let a guest see hidden photos", async () => {
+    const up = await guestUpload();
+    await authed("patch", `/api/photos/${up.body.photos[0]._id}/moderation`, tokenA).send({ moderationStatus: "rejected" });
+    const res = await request(app).get(`/api/events/${eventId}/photos?status=rejected`).set("x-invite-token", inviteToken);
+    expect(res.body.total).toBe(0);
+  });
+
+  it("does not let another user moderate (404)", async () => {
+    const up = await guestUpload();
+    const other = (await request(app).post("/api/auth/register").send({ name: "B", email: "b@example.com", password: "Password123" })).body.token;
+    const res = await authed("patch", `/api/photos/${up.body.photos[0]._id}/moderation`, other).send({ moderationStatus: "rejected" });
+    expect(res.status).toBe(404);
+  });
+
+  it("rejects an invalid status (400)", async () => {
+    const up = await guestUpload();
+    const res = await authed("patch", `/api/photos/${up.body.photos[0]._id}/moderation`, tokenA).send({ moderationStatus: "banana" });
+    expect(res.status).toBe(400);
+  });
+});
