@@ -1,19 +1,34 @@
-export const inviteState = (invite, nowMs) => {
+export function inviteState(invite, now) {
+  const isValidDate = (value) =>
+    value instanceof Date && !Number.isNaN(value.getTime());
+
+  const isWholeAtLeast = (value, min) =>
+    Number.isInteger(value) && value >= min;
+
+  // Accept Mongoose documents as well as ordinary objects.
   if (
-    !invite ||
+    invite === null ||
     typeof invite !== "object" ||
-    Array.isArray(invite) ||
-    typeof invite.email !== "string" ||
-    invite.email.trim() === "" ||
-    !Number.isFinite(invite.expiresAt) ||
-    !Number.isFinite(nowMs)
+    Array.isArray(invite)
   ) {
     return "invalid";
   }
 
-  if (Number.isFinite(invite.revokedAt)) return "revoked";
-  if (Number.isFinite(invite.acceptedAt)) return "accepted";
-  if (nowMs >= invite.expiresAt) return "expired";
+  const { revokedAt, expiresAt, maxUses, usedCount } = invite;
 
-  return "pending";
-};
+  if (
+    !(revokedAt === null || revokedAt === undefined || isValidDate(revokedAt)) ||
+    !(expiresAt === null || isValidDate(expiresAt)) ||
+    !(maxUses === null || isWholeAtLeast(maxUses, 1)) ||
+    !isWholeAtLeast(usedCount, 0) ||
+    !isValidDate(now)
+  ) {
+    return "invalid";
+  }
+
+  if (revokedAt instanceof Date) return "revoked";
+  if (expiresAt !== null && expiresAt <= now) return "expired";
+  if (maxUses !== null && usedCount >= maxUses) return "used-up";
+
+  return "active";
+}

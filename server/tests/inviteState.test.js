@@ -2,46 +2,116 @@ import { describe, it, expect } from "vitest";
 import { inviteState } from "../src/utils/inviteState.js";
 
 describe("inviteState", () => {
-  const now = 1000;
+  const now = new Date("2026-12-22T10:00:00.000Z");
+
+  const activeInvite = {
+    revokedAt: null,
+    expiresAt: null,
+    maxUses: null,
+    usedCount: 0,
+  };
 
   it("returns invalid for invalid input", () => {
     expect(inviteState(null, now)).toBe("invalid");
     expect(inviteState([], now)).toBe("invalid");
     expect(inviteState({}, now)).toBe("invalid");
-    expect(inviteState({ email: "test@example.com", expiresAt: 2000 }, NaN)).toBe("invalid");
+    expect(inviteState(activeInvite, "invalid")).toBe("invalid");
   });
 
-  it("returns invalid for an empty email", () => {
-    expect(inviteState({ email: " ", expiresAt: 2000 }, now)).toBe("invalid");
-  });
-
-  it("returns revoked before checking other states", () => {
+  it("returns active for a real live invitation", () => {
     expect(
       inviteState(
-        { email: "test@example.com", expiresAt: 500, revokedAt: 900, acceptedAt: 950 },
+        {
+          revokedAt: null,
+          expiresAt: new Date("2026-12-23T10:00:00.000Z"),
+          maxUses: 5,
+          usedCount: 2,
+        },
+        now
+      )
+    ).toBe("active");
+  });
+
+  it("returns active when revokedAt is undefined", () => {
+    const invite = { ...activeInvite };
+    delete invite.revokedAt;
+
+    expect(inviteState(invite, now)).toBe("active");
+  });
+
+  it("returns invalid for an invalid revokedAt value", () => {
+    expect(
+      inviteState({ ...activeInvite, revokedAt: "not-a-date" }, now)
+    ).toBe("invalid");
+  });
+
+  it("returns revoked before checking expiry or usage", () => {
+    expect(
+      inviteState(
+        {
+          revokedAt: new Date("2026-12-21T10:00:00.000Z"),
+          expiresAt: new Date("2026-12-21T10:00:00.000Z"),
+          maxUses: 1,
+          usedCount: 1,
+        },
         now
       )
     ).toBe("revoked");
   });
 
-  it("returns accepted before checking expiry", () => {
-    expect(
-      inviteState(
-        { email: "test@example.com", expiresAt: 500, acceptedAt: 900 },
-        now
-      )
-    ).toBe("accepted");
-  });
-
   it("returns expired when current time reaches expiry", () => {
     expect(
-      inviteState({ email: "test@example.com", expiresAt: 1000 }, now)
+      inviteState(
+        {
+          ...activeInvite,
+          expiresAt: new Date("2026-12-22T10:00:00.000Z"),
+        },
+        now
+      )
     ).toBe("expired");
   });
 
-  it("returns pending before expiry", () => {
+  it("returns used-up when maximum uses are reached", () => {
     expect(
-      inviteState({ email: "test@example.com", expiresAt: 2000 }, now)
-    ).toBe("pending");
+      inviteState(
+        {
+          ...activeInvite,
+          maxUses: 5,
+          usedCount: 5,
+        },
+        now
+      )
+    ).toBe("used-up");
+  });
+
+  it("returns active when uses remain", () => {
+    expect(
+      inviteState(
+        {
+          ...activeInvite,
+          maxUses: 5,
+          usedCount: 4,
+        },
+        now
+      )
+    ).toBe("active");
+  });
+
+  it("returns invalid for invalid expiry and usage fields", () => {
+    expect(
+      inviteState({ ...activeInvite, expiresAt: "tomorrow" }, now)
+    ).toBe("invalid");
+
+    expect(
+      inviteState({ ...activeInvite, maxUses: 0 }, now)
+    ).toBe("invalid");
+
+    expect(
+      inviteState({ ...activeInvite, usedCount: -1 }, now)
+    ).toBe("invalid");
+
+    expect(
+      inviteState({ ...activeInvite, usedCount: 1.5 }, now)
+    ).toBe("invalid");
   });
 });
