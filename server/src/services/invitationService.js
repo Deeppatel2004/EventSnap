@@ -2,6 +2,7 @@ import crypto from "crypto";
 import Invitation from "../models/Invitation.js";
 import ApiError from "../utils/ApiError.js";
 import { inviteState } from "../utils/inviteState.js";
+import { requireLoaded } from "../utils/requireLoaded.js";
 
 export const hashToken = (rawToken) =>
   crypto.createHash("sha256").update(rawToken).digest("hex");
@@ -44,7 +45,24 @@ export const findValidInvitation = async (rawToken) => {
 
   if (!invitation) throw invalid();
 
-  if (inviteState(invitation, new Date()) !== "active") {
+  const decisionFields = [
+    "revokedAt",
+    "expiresAt",
+    "maxUses",
+    "usedCount",
+  ];
+
+  const loadedFields = Object.fromEntries(
+    decisionFields
+      .filter((field) => invitation.isSelected(field))
+      .map((field) => [field, invitation.get(field)])
+  );
+
+  const loaded = requireLoaded(loadedFields, decisionFields);
+
+  if (loaded.status !== "ok") throw invalid();
+
+  if (inviteState(loadedFields, new Date()) !== "active") {
     throw invalid();
   }
 
