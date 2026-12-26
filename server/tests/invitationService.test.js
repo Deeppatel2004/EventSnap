@@ -167,20 +167,17 @@ describe("findValidInvitation", () => {
     invitation.revokedAt = new Date();
     await invitation.save();
 
-    const partialInvitation = invitation.toObject();
-    delete partialInvitation.revokedAt;
+    // Load a real Mongoose document without revokedAt.
+    const projectedInvitation = await Invitation.findById(
+      invitation._id
+    ).select("-revokedAt");
 
-    const mockInvitation = {
-      isSelected(field) {
-        return Object.hasOwn(partialInvitation, field);
-      },
-      get(field) {
-        return partialInvitation[field];
-      },
-    };
+    expect(projectedInvitation).toBeTruthy();
+    expect(projectedInvitation.isSelected("revokedAt")).toBe(false);
 
+    // Mock only the database boundary.
     vi.spyOn(Invitation, "findOne").mockResolvedValueOnce(
-      mockInvitation
+      projectedInvitation
     );
 
     await expect(
