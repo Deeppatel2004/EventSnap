@@ -39,9 +39,20 @@ export const findValidInvitation = async (rawToken) => {
     throw invalid();
   }
 
-  const invitation = await Invitation.findOne({
-    tokenHash: hashToken(rawToken),
-  });
+  const invitation = await Invitation.findOne(
+    {
+      tokenHash: hashToken(rawToken),
+    },
+    {
+      event: 1,
+      role: 1,
+      expiresAt: 1,
+      maxUses: 1,
+      usedCount: 1,
+      revokedAt: 1,
+      createdAt: 1,
+    }
+  );
 
   if (!invitation) throw invalid();
 
