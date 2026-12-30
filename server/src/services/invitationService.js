@@ -43,6 +43,8 @@ export const findValidInvitation = async (rawToken) => {
     {
       tokenHash: hashToken(rawToken),
     },
+    // Keep every field needed by invitation validation explicitly selected.
+    // requireLoaded is the second line of defence if a future query change removes one.
     {
       event: 1,
       role: 1,
@@ -50,7 +52,6 @@ export const findValidInvitation = async (rawToken) => {
       maxUses: 1,
       usedCount: 1,
       revokedAt: 1,
-      createdAt: 1,
     }
   );
 
