@@ -17,7 +17,13 @@ EventSnap is an event-based photo-sharing web app that lets people collect and s
 - View shared event photos in a gallery.
 - Hide and restore photos with owner controls.
 - Validate invitation permissions and usage limits.
+## Setup
 
+Enable the repository's pre-commit hook:
+
+```bash
+git config core.hooksPath .githooks
+```
 ## Running locally
 
 ### Backend

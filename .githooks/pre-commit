@@ -1,0 +1,48 @@
+#!/bin/sh
+
+# 1. Block commits directly on main
+branch=$(git symbolic-ref --quiet --short HEAD)
+
+if [ "$branch" = "main" ]; then
+  echo "No commits on main. Make a branch first:"
+  echo "   git switch -c feat/your-thing"
+  exit 1
+fi
+
+# 2. Inspect staged files for Unicode BOMs
+if git rev-parse --verify HEAD >/dev/null 2>&1; then
+  files=$(git diff --cached --name-only --diff-filter=ACM)
+else
+  files=$(git ls-files --cached)
+fi
+
+for f in $files; do
+  if git cat-file -e ":$f" 2>/dev/null; then
+    first_bytes=$(git show ":$f" | head -c4 | xxd -p)
+
+    case "$first_bytes" in
+      fffe0000*)
+        echo "Commit refused: UTF-32 LE BOM detected in $f"
+        exit 1
+        ;;
+      0000feff*)
+        echo "Commit refused: UTF-32 BE BOM detected in $f"
+        exit 1
+        ;;
+      efbbbf*)
+        echo "Commit refused: UTF-8 BOM detected in $f"
+        exit 1
+        ;;
+      fffe*)
+        echo "Commit refused: UTF-16 LE BOM detected in $f"
+        exit 1
+        ;;
+      feff*)
+        echo "Commit refused: UTF-16 BE BOM detected in $f"
+        exit 1
+        ;;
+    esac
+  fi
+done
+
+exit 0
