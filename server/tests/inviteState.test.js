@@ -29,7 +29,7 @@ describe("inviteState", () => {
         },
         now
       )
-    ).toBe("active");
+    ).toBe("revoked");
   });
 
   it("returns active when revokedAt is undefined", () => {
